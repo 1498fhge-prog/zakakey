@@ -10,6 +10,21 @@
 
 ---
 
+## ✅ الوضع الحالي (جاهز وشغّال)
+
+| الشي | الرابط |
+|---|---|
+| **لوحة التحكم** | https://1498fhge-prog.github.io/zakakey/ |
+| **المستودع** | https://github.com/1498fhge-prog/zakakey |
+| **آخر بناء للـ dylib** | https://github.com/1498fhge-prog/zakakey/releases/latest |
+
+كل شي منصّب ومربوط. كل اللي تحتاجه: افتح اللوحة → اكتب الرمز (Token) → ولّد كود.
+اسم المستودع معبّى مسبقاً في اللوحة، فما تحتاج تكتبه.
+
+> البناء صار يشتغل على سيرفر لينكس مجاني، يعني ما ينتظر طابور ماك ولا يحتاج دقائق macOS.
+
+---
+
 ## كيف يشتغل
 
 ```
@@ -29,7 +44,9 @@
 
 ---
 
-## التركيب (٥ دقائق)
+## التركيب (منطّب من قبل — للمرجع بس)
+
+> بما أن كل شي جاهز، اقفز مباشرة للخطوة ٣ (الرمز) ثم ٤ (توليد الكود).
 
 ### ١) أنشئ المستودع
 
@@ -47,12 +64,10 @@ git push -u origin main
 
 ### ٢) شغّل GitHub Pages
 
-**Settings → Pages → Source: `GitHub Actions`**
-
-انتظر دقيقة، لوحة التحكم تصير شغّالة على:
+**Settings → Pages → Source: `GitHub Actions`** — ✅ مسوّاة، واللوحة شغّالة على:
 
 ```
-https://<اسمك>.github.io/ZakaKey/
+https://1498fhge-prog.github.io/zakakey/
 ```
 
 ### ٣) أنشئ رمز دخول (Token)
@@ -78,18 +93,29 @@ https://<اسمك>.github.io/ZakaKey/
 
 **Actions → Build dylib → Run workflow**
 
-البناء يحقن رابط `keys.json` الخاص بمستودعك تلقائياً، وبعدين:
+البناء يحقن رابط `keys.json` الخاص بمستودعك تلقائياً (يشتغل على سيرفر لينكس مجاني + iOS SDK، بدون ماك)، وبعدين:
 
 - يرفع `ZakaKey.dylib` كـ artifact
 - ينشئ Release باسم `build-<رقم>` فيه الملف
 
 نزّله من صفحة **Releases**.
 
-### بناء محلي (على Mac)
+### بناء محلي
+
+على ماك (Xcode):
 
 ```bash
 cd dylib
-ZAKAKEY_URL="https://raw.githubusercontent.com/<اسمك>/ZakaKey/main/docs/data/keys.json" \
+ZAKAKEY_URL="https://raw.githubusercontent.com/1498fhge-prog/zakakey/main/docs/data/keys.json" \
+  ./build.sh
+```
+
+على لينكس (clang + iOS SDK + lld):
+
+```bash
+cd dylib
+IOS_SDK=/path/to/iPhoneOS16.5.sdk \
+ZAKAKEY_URL="https://raw.githubusercontent.com/1498fhge-prog/zakakey/main/docs/data/keys.json" \
   ./build.sh
 ```
 

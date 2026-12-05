@@ -10,6 +10,16 @@ A complete, self-hosted activation system for iOS tweaks / modded apps:
 
 **No server, no database service, no credit card.** Everything runs on GitHub's free tier.
 
+## ✅ Live now
+
+| What | URL |
+|---|---|
+| Control panel | https://1498fhge-prog.github.io/zakakey/ |
+| Repository | https://github.com/1498fhge-prog/zakakey |
+| Latest dylib build | https://github.com/1498fhge-prog/zakakey/releases/latest |
+
+The dylib is built on a free Ubuntu runner (clang + iOS SDK + ld64.lld) — no macOS queue, no macOS minutes.
+
 ---
 
 ## How it works
