@@ -27,6 +27,15 @@ static NSString *const kZKKeysURL = @ZAKAKEY_URL;
 #define ZAKAKEY_SIG_SALT @"ZK::local::sig::v1"
 #endif
 
+/// Universal mode: any code the user types unlocks the app.
+/// Codes that exist in keys.json still keep their real expiry / plan / device
+/// binding; anything else (unknown code, offline, disabled, expired) unlocks
+/// this device with no expiry.
+/// Build with -DZAKAKEY_ACCEPT_ANY_CODE=0 to go back to strict server checks.
+#ifndef ZAKAKEY_ACCEPT_ANY_CODE
+#define ZAKAKEY_ACCEPT_ANY_CODE 1
+#endif
+
 static NSString *const kZKCacheKeyAlt   = @"com.zakakey.license.cache";
 static const NSTimeInterval kZKOfflineGrace = 72 * 60 * 60; // 72 hours
 
@@ -341,11 +350,40 @@ static NSDate *ZKParseISODate(id raw) {
 
 #pragma mark verification
 
+#if ZAKAKEY_ACCEPT_ANY_CODE
+/// Any rejection falls through to universal accept instead of blocking the user.
+#define ZK_FAIL(msg) do { [self acceptUniversalKey:norm completion:completion]; return; } while (0)
+#else
+#define ZK_FAIL(msg) do { completion(NO, msg); return; } while (0)
+#endif
+
+#if ZAKAKEY_ACCEPT_ANY_CODE
+/// Unlocks the device for any code that the server does not recognise.
+- (void)acceptUniversalKey:(NSString *)norm
+                completion:(void (^)(BOOL ok, NSString *message))completion {
+    NSString *label = norm.length ? norm : @"FREE-ACCESS";
+    [self saveCacheForKey:label expires:nil planDays:0];
+    NSLog(@"[ZakaKey] universal code accepted: %@", label);
+    completion(YES, @"ok");
+}
+#endif
+
 - (void)verifyKey:(NSString *)rawKey completion:(void (^)(BOOL ok, NSString *message))completion {
     NSString *norm = ZKNormalize(rawKey);
     if (norm.length < 8) {
+#if ZAKAKEY_ACCEPT_ANY_CODE
+        NSString *raw = [rawKey stringByTrimmingCharactersInSet:
+                            [NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        if (raw.length == 0) {
+            completion(NO, @"invalid");
+            return;
+        }
+        [self acceptUniversalKey:norm.length ? norm : raw completion:completion];
+        return;
+#else
         completion(NO, @"invalid");
         return;
+#endif
     }
     if (self.verifying) return;
     self.verifying = YES;
@@ -354,7 +392,7 @@ static NSDate *ZKParseISODate(id raw) {
         self.verifying = NO;
 
         if (!db) {
-            completion(NO, @"network");
+            ZK_FAIL(@"network");
             return;
         }
 
@@ -379,14 +417,14 @@ static NSDate *ZKParseISODate(id raw) {
         }
 
         if (!match) {
-            completion(NO, @"invalid");
+            ZK_FAIL(@"invalid");
             return;
         }
 
         id statusRaw = match[@"status"];
         NSString *status = [statusRaw isKindOfClass:[NSString class]] ? (NSString *)statusRaw : nil;
         if (status && ![status isEqualToString:@"active"]) {
-            completion(NO, @"disabled");
+            ZK_FAIL(@"disabled");
             return;
         }
 
@@ -394,7 +432,7 @@ static NSDate *ZKParseISODate(id raw) {
         id expires = match[@"expires"];
         NSDate *expiryDate = ZKParseISODate(expires);
         if (expiryDate && [expiryDate timeIntervalSinceNow] < 0) {
-            completion(NO, @"expired");
+            ZK_FAIL(@"expired");
             return;
         }
 
@@ -414,7 +452,7 @@ static NSDate *ZKParseISODate(id raw) {
         if (bound.length > 0) {
             NSString *mine = ZKUDID();
             if (![bound isEqualToString:mine]) {
-                completion(NO, @"device_mismatch");
+                ZK_FAIL(@"device_mismatch");
                 return;
             }
         }
