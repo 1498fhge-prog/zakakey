@@ -155,10 +155,10 @@ Error states are already localized: *invalid · disabled · expired · bound to 
 ## Panel features
 
 - 🔢 **Bulk generate** (up to 50 at once)
-- ⏳ **Duration**: 30 / 90 / 180 / 365 days or lifetime
+- ⏳ **Duration**: 1 / 3 / 10 days or lifetime
 - 📱 **Device lock** — bind a key to one UDID
 - 📝 **Notes** — customer name next to each key
-- 🔁 **Renew** (+30 days) · **Enable/Disable** · **Delete** (permanent revoke)
+- 🔁 **Renew** (adds the key's original duration) · **Enable/Disable** · **Delete** (permanent revoke)
 - 🔎 Search + status filters
 - 🌐 Arabic / English, RTL by default
 - 📊 Live counters

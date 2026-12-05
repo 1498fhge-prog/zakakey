@@ -57,7 +57,7 @@ const I18N = {
     fAll: "الكل", fActive: "نشِطة", fUsed: "مربوطة بجهاز", fDisabled: "معطّلة", fExpired: "منتهية",
     thKey: "الكود", thStatus: "الحالة", thExpires: "ينتهي", thDevice: "الجهاز", thNote: "ملاحظة", thActions: "إجراءات",
     emptyMsg: "ما في أكواد بعد — ولّد أول كود من فوق",
-    dur30: "30 يوم", dur90: "90 يوم", dur180: "180 يوم", dur365: "سنة", durLife: "مدى الحياة",
+    dur1: "يوم واحد", dur3: "٣ أيام", dur10: "١٠ أيام", durLife: "مدى الحياة",
     stActiveShort: "نشط", stDisabled: "معطّل", stExpired: "منتهي", stLife: "مدى الحياة",
     confirmDel: "تحذير: الأكواد الأصلية غير محفوظة في الملف.\nإذا حذفت هذا السجل، الكود يطلع من الخدمة نهائياً.\n\nتأكيد الحذف؟",
     delBtn: "حذف", enableBtn: "تفعيل", disableBtn: "تعطيل", renewBtn: "تجديد", copyBtn: "نسخ",
@@ -102,10 +102,10 @@ const I18N = {
     fAll: "All", fActive: "Active", fUsed: "Device-bound", fDisabled: "Disabled", fExpired: "Expired",
     thKey: "Key", thStatus: "Status", thExpires: "Expires", thDevice: "Device", thNote: "Note", thActions: "Actions",
     emptyMsg: "No keys yet — generate your first one above",
-    dur30: "30 days", dur90: "90 days", dur180: "180 days", dur365: "1 year", durLife: "Lifetime",
+    dur1: "1 day", dur3: "3 days", dur10: "10 days", durLife: "Lifetime",
     stActiveShort: "active", stDisabled: "disabled", stExpired: "expired", stLife: "lifetime",
     confirmDel: "Warning: raw keys are not stored anywhere.\nDeleting this record revokes the key permanently.\n\nDelete?",
-    delBtn: "Delete", enableBtn: "Enable", disableBtn: "Disable", renewBtn: "+30d", copyBtn: "Copy",
+    delBtn: "Delete", enableBtn: "Enable", disableBtn: "Disable", renewBtn: "Renew", copyBtn: "Copy",
     genDone: "Keys generated — copy them now",
     genWarn: "This is the last time you'll see these keys. Only fingerprints are stored — nobody can recover them, not even you.",
     copyAll: "Copy all", close: "Done",
@@ -457,8 +457,15 @@ async function onTableClick(e) {
       rec.status = rec.status === "disabled" ? "active" : "disabled";
       await saveFile(`${rec.status === "disabled" ? "disable" : "enable"} ${id}`);
     } else if (act === "renew") {
-      const base = rec.expires && new Date(rec.expires).getTime() > Date.now() ? new Date(rec.expires) : new Date();
-      rec.expires = new Date(base.getTime() + 30 * 86400000).toISOString();
+      if (!rec.expires) { toast(T("stLife"), "ok"); return; }
+      const DAY = 86400000;
+      let days = 10;
+      if (rec.created) {
+        const orig = Math.round((new Date(rec.expires) - new Date(rec.created)) / DAY);
+        if (orig > 0) days = orig;
+      }
+      const base = new Date(rec.expires).getTime() > Date.now() ? new Date(rec.expires) : new Date();
+      rec.expires = new Date(base.getTime() + days * DAY).toISOString();
       rec.status = "active";
       await saveFile(`renew ${id}`);
     } else if (act === "del") {
