@@ -18,8 +18,10 @@
 #import <dlfcn.h>
 
 #ifndef ZAKAKEY_URL
-#define ZAKAKEY_URL @"https://raw.githubusercontent.com/USER/REPO/main/docs/data/keys.json"
+#define ZAKAKEY_URL "https://raw.githubusercontent.com/USER/REPO/main/docs/data/keys.json"
 #endif
+
+static NSString *const kZKKeysURL = @ZAKAKEY_URL;
 
 #ifndef ZAKAKEY_SIG_SALT
 #define ZAKAKEY_SIG_SALT @"ZK::local::sig::v1"
@@ -231,8 +233,8 @@ static NSString *ZKCacheSignature(NSString *normKey, NSString *device, long long
 
 - (void)fetchDatabase:(void (^)(NSDictionary *db, NSError *err))done {
     NSString *urlString = [NSString stringWithFormat:@"%@%@t=%lld",
-                           ZAKAKEY_URL,
-                           [ZAKAKEY_URL containsString:@"?"] ? @"&" : @"?",
+                           kZKKeysURL,
+                           [kZKKeysURL containsString:@"?"] ? @"&" : @"?",
                            (long long)[[NSDate date] timeIntervalSince1970]];
 
     NSURL *url = [NSURL URLWithString:urlString];
