@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 #
-# Build ZakaKey.dylib for iOS (arm64 + arm64e)
-# Requires: macOS + Xcode (or a macOS runner on GitHub Actions) + ldid
+# Build ZakaKey.dylib (iOS arm64)
+#
+# Works on macOS (Xcode) OR on Linux (clang + iOS SDK + ld64.lld).
+# On Linux, point IOS_SDK at an extracted iPhoneOS SDK:
+#   IOS_SDK=/opt/iPhoneOS16.5.sdk ./build.sh
 #
 set -euo pipefail
 
@@ -16,19 +19,36 @@ if [ -z "$KEYS_URL" ] || [ "$KEYS_URL" = "USER/REPO" ]; then
   KEYS_URL="https://raw.githubusercontent.com/USER/REPO/main/docs/data/keys.json"
   echo "⚠️  ZAKAKEY_URL not set — using a placeholder."
   echo "    The dylib will build but will NOT be able to verify any key."
-  echo "    Set it like:"
-  echo "    ZAKAKEY_URL='https://raw.githubusercontent.com/<user>/<repo>/main/docs/data/keys.json' ./build.sh"
 fi
 
 echo "→ keys.json : $KEYS_URL"
 echo "→ min iOS   : $MIN_IOS"
 
 # ---- toolchain -----------------------------------------------------------
-SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+if command -v xcrun >/dev/null 2>&1 && [ -z "${IOS_SDK:-}" ]; then
+  SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+  echo "→ host      : macOS (Xcode)"
+else
+  SDK="${IOS_SDK:-}"
+  if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
+    echo "❌ IOS_SDK is not set or does not exist: '$SDK'"
+    echo "   On Linux:  IOS_SDK=/path/to/iPhoneOS16.5.sdk ./build.sh"
+    exit 1
+  fi
+  echo "→ host      : Linux (cross-compiling)"
+fi
 echo "→ SDK       : $SDK"
+echo "→ clang     : $(clang --version | head -1)"
+
+LINKER_FLAGS=()
+if [ -n "${IOS_LINKER:-}" ]; then
+  LINKER_FLAGS=(-fuse-ld="$IOS_LINKER")
+elif command -v ld64.lld >/dev/null 2>&1; then
+  LINKER_FLAGS=(-fuse-ld=lld)
+fi
 
 COMMON_FLAGS=(
-  -miphoneos-version-min="$MIN_IOS"
+  -target arm64-apple-ios"$MIN_IOS"
   -isysroot "$SDK"
   -dynamiclib
   -fobjc-arc
@@ -37,24 +57,22 @@ COMMON_FLAGS=(
   -framework Foundation
   -framework UIKit
   -framework QuartzCore
+  -Wl,-install_name,@executable_path/Frameworks/ZakaKey.dylib
   -DZAKAKEY_URL="\"$KEYS_URL\""
+  "${LINKER_FLAGS[@]}"
 )
 
 SRC=(ZakaKey.m ZakaKeyUI.m)
 
-echo "→ compiling (arm64 + arm64e)…"
-if ! clang -arch arm64 -arch arm64e "${COMMON_FLAGS[@]}" -o "$OUT" "${SRC[@]}" 2>/tmp/zk_build_err; then
-  echo "   arm64e slice failed, retrying arm64 only…"
-  cat /tmp/zk_build_err
-  clang -arch arm64 "${COMMON_FLAGS[@]}" -o "$OUT" "${SRC[@]}"
-fi
+echo "→ compiling (arm64)…"
+clang "${COMMON_FLAGS[@]}" -o "$OUT" "${SRC[@]}"
 
-# ---- sign ----------------------------------------------------------------
+# ---- sign (optional; re-signing the IPA later also works) -----------------
 if command -v ldid >/dev/null 2>&1; then
   echo "→ signing (ldid)…"
   ldid -S "$OUT"
 else
-  echo "⚠️  ldid not found — leaving the dylib unsigned (fine for jailbreak / ESign)."
+  echo "⚠️  ldid not found — leaving the dylib unsigned (ESign / Sideloadly re-sign it)."
 fi
 
 echo "→ stripping local symbols…"

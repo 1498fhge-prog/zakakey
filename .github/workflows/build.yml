@@ -17,10 +17,34 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-13
+    # Builds on a free Linux runner — no macOS minutes needed, no queue.
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld llvm
+          echo "clang: $(clang --version | head -1)"
+          ls -l /usr/bin/ld64.lld* 2>/dev/null || true
+          which llvm-otool llvm-objdump llvm-lipo 2>/dev/null || true
+
+      - name: Fetch iOS SDK
+        run: |
+          SDK_DIR="$RUNNER_TEMP/sdks"
+          if [ -d "$SDK_DIR/iPhoneOS16.5.sdk/usr/include" ]; then
+            echo "SDK already cached"
+          else
+            rm -rf "$SDK_DIR"
+            git clone --depth 1 --filter=blob:none --sparse \
+              https://github.com/theos/sdks.git "$SDK_DIR"
+            cd "$SDK_DIR"
+            git sparse-checkout set iPhoneOS16.5.sdk
+          fi
+          du -sh "$SDK_DIR/iPhoneOS16.5.sdk"
+          test -f "$SDK_DIR/iPhoneOS16.5.sdk/usr/lib/libSystem.tbd"
 
       - name: Resolve keys.json URL
         id: cfg
@@ -32,17 +56,19 @@ jobs:
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "Building against: $URL"
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-
-      - name: Install ldid
-        run: brew install ldid || true
-
       - name: Build ZakaKey.dylib
         working-directory: dylib
         env:
           ZAKAKEY_URL: ${{ steps.cfg.outputs.url }}
+          IOS_SDK: ${{ runner.temp }}/sdks/iPhoneOS16.5.sdk
         run: bash build.sh
+
+      - name: Inspect binary
+        working-directory: dylib
+        run: |
+          file ZakaKey.dylib
+          (llvm-objdump --macho --dylibs-used ZakaKey.dylib || otool -L ZakaKey.dylib || true) | head -20
+          strings ZakaKey.dylib | grep -m1 'raw.githubusercontent.com' || echo "URL string missing!"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -52,14 +78,16 @@ jobs:
           if-no-files-found: error
 
       - name: Publish release
-        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: ZakaKey build ${{ github.run_number }}
           body: |
-            Automatic build of `ZakaKey.dylib`
+            Automatic build of `ZakaKey.dylib` (arm64, min iOS 13.0)
+
             keys.json: `${{ steps.cfg.outputs.url }}`
+
+            Install: copy into `Payload/<App>.app/Frameworks/` and add a load command, then re-sign the IPA.
           files: dylib/ZakaKey.dylib
           draft: false
           prerelease: false
