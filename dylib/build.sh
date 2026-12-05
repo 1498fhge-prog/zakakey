@@ -57,6 +57,8 @@ COMMON_FLAGS=(
   -framework Foundation
   -framework UIKit
   -framework QuartzCore
+  -framework CoreGraphics
+  -framework CoreFoundation
   -Wl,-install_name,@executable_path/Frameworks/ZakaKey.dylib
   -DZAKAKEY_URL="\"$KEYS_URL\""
   "${LINKER_FLAGS[@]}"
