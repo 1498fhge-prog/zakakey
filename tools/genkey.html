@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZakaKey — مولّد أكواد بدون إنترنت</title>
+<style>
+  :root { --c:#22d3ee; --bg:#05080c; --card:#0f1a23; --line:#1c2a36; --txt:#e8f4f8; --dim:#93a8b8; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(900px 500px at 80% -10%,rgba(34,211,238,.10),transparent 60%),var(--bg);
+       color:var(--txt);font-family:-apple-system,Segoe UI,Tahoma,"Noto Sans Arabic",sans-serif;
+       padding:30px 18px;min-height:100vh}
+  .box{max-width:720px;margin:0 auto}
+  h1{font-size:22px;font-weight:800;margin-bottom:4px}
+  h1 span{color:var(--c)}
+  p.lead{color:var(--dim);font-size:13.5px;margin-bottom:24px;line-height:1.7}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:16px}
+  label{display:block;font-size:12px;color:var(--dim);font-weight:600;margin-bottom:6px}
+  input,select,textarea{width:100%;font-family:inherit;font-size:14px;background:#060b10;border:1px solid var(--line);
+    color:var(--txt);padding:10px 12px;border-radius:9px;outline:none}
+  input:focus,select:focus{border-color:#0e7490;box-shadow:0 0 0 3px rgba(34,211,238,.1)}
+  button{font-family:inherit;font-size:14px;font-weight:700;border:1px solid var(--c);
+    background:linear-gradient(135deg,#0891b2,#06b6d4);color:#02161c;padding:11px 22px;border-radius:10px;
+    cursor:pointer;width:100%}
+  button:hover{background:linear-gradient(135deg,#06b6d4,#22d3ee)}
+  .out{margin-top:16px;display:none}
+  .out.on{display:block}
+  .keys{background:#04080c;border:1px dashed #0e7490;border-radius:11px;padding:15px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;color:var(--c);
+    letter-spacing:1px;word-break:break-all;line-height:2;direction:ltr;text-align:left}
+  .json{width:100%;height:170px;margin-top:12px;font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:11.5px;line-height:1.55;direction:ltr;text-align:left}
+  .warn{font-size:12px;color:#fbbf24;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2);
+    padding:9px 12px;border-radius:9px;margin-top:14px;line-height:1.7}
+  .hint{font-size:12px;color:var(--dim);margin-top:10px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Zaka<span>Key</span> — مولّد أكواد بدون إنترنت</h1>
+  <p class="lead">يشتغل بالكامل في متصفحك. يطلّع لك الأكواد + بصماتها الجاهزة للصق في <code>keys.json</code>.
+  استخدمه لو ما تبي تدخل اللوحة، أو لو تحتاج توليد أكواد بدون اتصال.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div><label>العدد</label><input type="number" id="count" value="5" min="1" max="200"></div>
+      <div><label>المدة (يوم)</label><input type="number" id="days" value="0" min="-1" placeholder="0 = مدى الحياة"></div>
+      <div><label>الـ salt</label><input type="text" id="salt" value="ZakaKey_2026_v1" dir="ltr"></div>
+    </div>
+    <label>ملاحظة (اختياري)</label>
+    <input type="text" id="note" placeholder="اسم العميل">
+    <div style="height:16px"></div>
+    <button id="go">توليد الأكواد</button>
+
+    <div class="out" id="out">
+      <div style="height:16px"></div>
+      <label>الأكواد (انسخها الآن — ما تنسترجع مرة ثانية)</label>
+      <div class="keys" id="keysList"></div>
+      <button id="copyKeys" style="margin-top:12px">نسخ الأكواد</button>
+
+      <div class="warn">هذا آخر مرة تشوف فيها الأكواد. الملف يحفظ البصمات فقط — لا أنت ولا غيرك يقدر يسترجعها.</div>
+
+      <div style="height:14px"></div>
+      <label>أدخل هذه العناصر في مصفوفة <code>keys</code> داخل <code>keys.json</code>:</label>
+      <textarea class="json" id="jsonOut" readonly></textarea>
+      <button id="copyJson" style="margin-top:10px">نسخ JSON</button>
+      <div class="hint">افتح <code>docs/data/keys.json</code> في GitHub → اضغط القلم ✏️ → الصق العناصر قبل القوس الأخير <code>]</code> → Commit.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const PREFIX = "ZAKA";
+const $ = (id) => document.getElementById(id);
+
+function randomKey() {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  let s = "";
+  for (let i = 0; i < 16; i++) s += A[b[i] % A.length];
+  return PREFIX + "-" + s.match(/.{1,4}/g).join("-");
+}
+
+const norm = (k) => k.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+$("go").addEventListener("click", async () => {
+  const count = Math.max(1, Math.min(200, parseInt($("count").value, 10) || 1));
+  const days = parseInt($("days").value, 10) || 0;
+  const salt = $("salt").value.trim() || "ZakaKey_2026_v1";
+  const note = $("note").value.trim();
+
+  const now = new Date();
+  const expires = days > 0 ? new Date(now.getTime() + days * 86400000).toISOString() : null;
+
+  const plain = [];
+  const records = [];
+  for (let i = 0; i < count; i++) {
+    const k = randomKey();
+    const hash = await sha256(norm(k) + salt);
+    plain.push(k);
+    records.push({
+      id: "zk_" + Math.random().toString(36).slice(2, 8),
+      hash,
+      status: "active",
+      created: now.toISOString(),
+      expires,
+      device: null,
+      note,
+    });
+  }
+
+  $("keysList").innerHTML = plain.join("<br>");
+  $("jsonOut").value = records.map((r) => JSON.stringify(r, null, 2)).join(",\n");
+  $("out").classList.add("on");
+});
+
+$("copyKeys").addEventListener("click", () => {
+  navigator.clipboard.writeText($("keysList").innerText).catch(() => {});
+});
+$("copyJson").addEventListener("click", () => {
+  navigator.clipboard.writeText($("jsonOut").value).catch(() => {});
+});
+</script>
+</body>
+</html>

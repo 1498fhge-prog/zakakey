@@ -1,0 +1,65 @@
+name: Build dylib
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'dylib/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+    inputs:
+      keys_url:
+        description: 'Full URL of your keys.json (leave empty to use the repo default)'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve keys.json URL
+        id: cfg
+        run: |
+          URL="${{ github.event.inputs.keys_url }}"
+          if [ -z "$URL" ]; then
+            URL="https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/docs/data/keys.json"
+          fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Building against: $URL"
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Install ldid
+        run: brew install ldid || true
+
+      - name: Build ZakaKey.dylib
+        working-directory: dylib
+        env:
+          ZAKAKEY_URL: ${{ steps.cfg.outputs.url }}
+        run: bash build.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZakaKey-dylib
+          path: dylib/ZakaKey.dylib
+          if-no-files-found: error
+
+      - name: Publish release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: ZakaKey build ${{ github.run_number }}
+          body: |
+            Automatic build of `ZakaKey.dylib`
+            keys.json: `${{ steps.cfg.outputs.url }}`
+          files: dylib/ZakaKey.dylib
+          draft: false
+          prerelease: false
