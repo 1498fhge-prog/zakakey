@@ -33,6 +33,9 @@ static const NSTimeInterval kZKOfflineGrace = 72 * 60 * 60; // 72 hours
 extern void ZKPresentActivationWindow(void);
 extern void ZKDismissActivationWindow(void);
 extern void ZKUpdateActivationStatus(NSString *status, BOOL isError);
+extern void ZKShowLicenseWidget(void);
+extern void ZKPresentAccountPanel(void);
+extern void ZKReloadAccountPanel(void);
 
 #pragma mark - helpers
 
@@ -89,6 +92,26 @@ static NSString *ZKUDID(void) {
 static NSString *ZKCacheSignature(NSString *normKey, NSString *device, long long until) {
     NSString *payload = [NSString stringWithFormat:@"%@|%@|%lld|%@", normKey, device, until, ZAKAKEY_SIG_SALT];
     return ZKSHA256(payload);
+}
+
+/// Parses the ISO-8601 dates the panel writes into keys.json.
+static NSDate *ZKParseISODate(id raw) {
+    if (![raw isKindOfClass:[NSString class]]) return nil;
+    NSString *s = (NSString *)raw;
+    if (s.length == 0) return nil;
+
+    NSDateFormatter *df = [[NSDateFormatter alloc] init];
+    df.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
+    df.timeZone = [NSTimeZone timeZoneForSecondsFromGMT:0];
+    for (NSString *fmt in @[@"yyyy-MM-dd'T'HH:mm:ss.SSSZ",
+                            @"yyyy-MM-dd'T'HH:mm:ssZ",
+                            @"yyyy-MM-dd HH:mm:ss",
+                            @"yyyy-MM-dd"]) {
+        df.dateFormat = fmt;
+        NSDate *d = [df dateFromString:s];
+        if (d) return d;
+    }
+    return nil;
 }
 
 #pragma mark - ZakaKey
@@ -161,7 +184,7 @@ static NSString *ZKCacheSignature(NSString *normKey, NSString *device, long long
     return dict;
 }
 
-- (void)saveCacheForKey:(NSString *)normKey expires:(id)expires {
+- (void)saveCacheForKey:(NSString *)normKey expires:(id)expires planDays:(NSInteger)planDays {
     long long until = (long long)([[NSDate date] timeIntervalSince1970] + kZKOfflineGrace);
     NSString *dev = ZKUDID();
     NSMutableDictionary *dict = [@{
@@ -171,6 +194,7 @@ static NSString *ZKCacheSignature(NSString *normKey, NSString *device, long long
         @"s": ZKCacheSignature(normKey, dev, until)
     } mutableCopy];
     if ([expires isKindOfClass:[NSString class]]) dict[@"e"] = expires;
+    if (planDays > 0) dict[@"p"] = @(planDays);
 
     NSData *json = [NSJSONSerialization dataWithJSONObject:dict options:0 error:nil];
     if (!json) return;
@@ -207,19 +231,9 @@ static NSString *ZKCacheSignature(NSString *normKey, NSString *device, long long
     if (until <= now) return NO;
 
     // the license itself may have an absolute expiry
-    id exp = c[@"e"];
-    if ([exp isKindOfClass:[NSString class]]) {
-        NSDateFormatter *df = [[NSDateFormatter alloc] init];
-        df.dateFormat = @"yyyy-MM-dd'T'HH:mm:ss.SSSZ";
-        df.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
-        NSDate *d = [df dateFromString:exp];
-        if (!d) {
-            df.dateFormat = @"yyyy-MM-dd'T'HH:mm:ssZ";
-            d = [df dateFromString:exp];
-        }
-        if (d && [d timeIntervalSinceNow] < 0) {
-            return NO;
-        }
+    NSDate *expiry = ZKParseISODate(c[@"e"]);
+    if (expiry && [expiry timeIntervalSinceNow] < 0) {
+        return NO;
     }
     _activated = YES;
     return YES;
@@ -227,6 +241,57 @@ static NSString *ZKCacheSignature(NSString *normKey, NSString *device, long long
 
 - (NSString *)deviceIdentifier {
     return ZKUDID();
+}
+
+#pragma mark - subscription info
+
+- (NSDate *)licenseExpiryDate {
+    return ZKParseISODate(self.cache[@"e"]);
+}
+
+- (BOOL)isLifetimeLicense {
+    if (![self isActivated]) return NO;
+    return [self licenseExpiryDate] == nil;
+}
+
+- (NSInteger)licensePlanDays {
+    id p = self.cache[@"p"];
+    if (![p respondsToSelector:@selector(integerValue)]) return 0;
+    return [p integerValue];
+}
+
+- (NSTimeInterval)secondsRemaining {
+    if (![self isActivated]) return 0;
+    NSDate *d = [self licenseExpiryDate];
+    if (!d) return -1;  // lifetime
+    return [d timeIntervalSinceNow];
+}
+
+- (NSString *)maskedLicenseKey {
+    NSString *norm = self.cache[@"k"];
+    if (![norm isKindOfClass:[NSString class]] || norm.length < 8) return @"—";
+    NSMutableArray *groups = [NSMutableArray array];
+    for (NSUInteger i = 0; i < norm.length; i += 4) {
+        NSUInteger len = MIN((NSUInteger)4, norm.length - i);
+        [groups addObject:[norm substringWithRange:NSMakeRange(i, len)]];
+    }
+    if (groups.count >= 3) {
+        // hide the middle group
+        groups[1] = @"••••";
+    }
+    return [groups componentsJoinedByString:@"-"];
+}
+
+- (void)refreshLicenseOnline:(void (^)(BOOL))completion {
+    NSString *stored = self.cache[@"k"];
+    if (![stored isKindOfClass:[NSString class]] || stored.length < 8) {
+        if (completion) completion(NO);
+        return;
+    }
+    [self verifyKey:stored completion:^(BOOL ok, NSString *message) {
+        if (ok) ZKReloadAccountPanel();
+        if (completion) completion(ok);
+    }];
 }
 
 #pragma mark network
@@ -327,17 +392,20 @@ static NSString *ZKCacheSignature(NSString *normKey, NSString *device, long long
 
         // absolute expiry
         id expires = match[@"expires"];
-        if ([expires isKindOfClass:[NSString class]] && [expires length] > 0) {
-            NSDateFormatter *df = [[NSDateFormatter alloc] init];
-            df.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
-            df.dateFormat = @"yyyy-MM-dd'T'HH:mm:ss.SSSZ";
-            NSDate *d = [df dateFromString:expires];
-            if (!d) { df.dateFormat = @"yyyy-MM-dd'T'HH:mm:ssZ"; d = [df dateFromString:expires]; }
-            if (!d) { df.dateFormat = @"yyyy-MM-dd"; d = [df dateFromString:expires]; }
-            if (d && [d timeIntervalSinceNow] < 0) {
-                completion(NO, @"expired");
-                return;
-            }
+        NSDate *expiryDate = ZKParseISODate(expires);
+        if (expiryDate && [expiryDate timeIntervalSinceNow] < 0) {
+            completion(NO, @"expired");
+            return;
+        }
+
+        // plan length: the panel stores the creation date, so we can derive it
+        NSInteger planDays = 0;
+        if (expiryDate) {
+            NSDate *created = ZKParseISODate(match[@"created"]);
+            NSTimeInterval span = created ? [expiryDate timeIntervalSinceDate:created]
+                                          : [expiryDate timeIntervalSinceNow];
+            planDays = (NSInteger)llround(span / 86400.0);
+            if (planDays < 1) planDays = 1;
         }
 
         // device lock
@@ -351,7 +419,7 @@ static NSString *ZKCacheSignature(NSString *normKey, NSString *device, long long
             }
         }
 
-        [self saveCacheForKey:norm expires:expires];
+        [self saveCacheForKey:norm expires:expires planDays:planDays];
         completion(YES, @"ok");
     }];
 }
@@ -363,6 +431,7 @@ static NSString *ZKCacheSignature(NSString *normKey, NSString *device, long long
 
     if ([self isActivated]) {
         NSLog(@"[ZakaKey] unlocked from cache");
+        ZKShowLicenseWidget();
         return;
     }
 
@@ -373,6 +442,7 @@ static NSString *ZKCacheSignature(NSString *normKey, NSString *device, long long
         [self verifyKey:stored completion:^(BOOL ok, NSString *message) {
             if (ok) {
                 NSLog(@"[ZakaKey] re-verified");
+                ZKShowLicenseWidget();
             } else {
                 [self presentActivationPanel];
             }
@@ -402,6 +472,11 @@ static NSString *ZKCacheSignature(NSString *normKey, NSString *device, long long
                 ZKDismissActivationWindow();
                 NSLog(@"[ZakaKey] activated");
                 (void)strongSelf;
+                ZKShowLicenseWidget();
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.45 * NSEC_PER_SEC)),
+                               dispatch_get_main_queue(), ^{
+                    ZKPresentAccountPanel();
+                });
             });
         } else {
             ZKUpdateActivationStatus(message, YES);

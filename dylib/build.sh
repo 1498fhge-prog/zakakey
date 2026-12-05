@@ -64,7 +64,7 @@ COMMON_FLAGS=(
   "${LINKER_FLAGS[@]}"
 )
 
-SRC=(ZakaKey.m ZakaKeyUI.m)
+SRC=(ZakaKey.m ZakaKeyUI.m ZakaKeyAccount.m)
 
 echo "→ compiling (arm64)…"
 clang "${COMMON_FLAGS[@]}" -o "$OUT" "${SRC[@]}"

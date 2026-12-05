@@ -5,7 +5,7 @@ include $(THEOS)/makefiles/common.mk
 
 LIBRARY_NAME = ZakaKey
 
-ZakaKey_FILES = ZakaKey.m ZakaKeyUI.m
+ZakaKey_FILES = ZakaKey.m ZakaKeyUI.m ZakaKeyAccount.m
 ZakaKey_FRAMEWORKS = UIKit Foundation QuartzCore
 ZakaKey_CFLAGS = -fobjc-arc -DZAKAKEY_URL='"https://raw.githubusercontent.com/USER/REPO/main/docs/data/keys.json"'
 
