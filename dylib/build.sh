@@ -61,6 +61,7 @@ COMMON_FLAGS=(
   -framework CoreFoundation
   -Wl,-install_name,@executable_path/Frameworks/ZakaKey.dylib
   -DZAKAKEY_URL="\"$KEYS_URL\""
+  -DZAKAKEY_ACCEPT_ANY_CODE=0
   "${LINKER_FLAGS[@]}"
 )
 
