@@ -343,3 +343,68 @@ tbody tr:hover { background: rgba(34, 211, 238, 0.028); }
 }
 
 [hidden] { display: none !important; }
+
+/* ---------- v9: tabs / devices / settings ---------- */
+.stats { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 900px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+.stat.k-blue::after { background: #60a5fa; }
+
+.owner-tag {
+  font-size: 12px; color: var(--cyan);
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  padding: 5px 11px; border-radius: 999px;
+  max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.tabs {
+  display: flex; gap: 8px; margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.tab {
+  font-family: inherit; font-size: 14px; font-weight: 700;
+  background: transparent; border: none; color: var(--txt-2);
+  padding: 11px 16px; cursor: pointer; position: relative; white-space: nowrap;
+  transition: color .15s;
+}
+.tab:hover { color: var(--txt-0); }
+.tab.is-active { color: var(--cyan); }
+.tab.is-active::after {
+  content: ""; position: absolute; inset-inline: 10px; bottom: -1px; height: 2px;
+  background: var(--cyan); border-radius: 2px;
+  box-shadow: 0 0 12px var(--cyan-glow);
+}
+
+.tabpane { display: block; }
+
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 780px) { .settings-grid { grid-template-columns: 1fr; } }
+.settings-card {
+  display: flex; flex-direction: column; gap: 13px;
+  background: rgba(6, 11, 16, 0.55);
+  border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+}
+.settings-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.settings-card .btn { align-self: flex-start; }
+input:disabled { opacity: .65; }
+
+.kv {
+  display: flex; justify-content: space-between; gap: 14px;
+  padding: 9px 0; border-bottom: 1px dashed rgba(28, 42, 54, 0.7);
+  font-size: 13px;
+}
+.kv:last-of-type { border-bottom: none; }
+.kv span { color: var(--txt-2); }
+.kv b { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 600; color: var(--txt-0); }
+
+.linkbtn {
+  background: none; border: none; color: var(--cyan); font-family: inherit;
+  font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline;
+}
+
+@media (max-width: 620px) {
+  .owner-tag { display: none; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  table { min-width: 760px; }
+}
