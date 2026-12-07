@@ -1078,7 +1078,16 @@ async function boot() {
     return;
   }
 
-  const saved = localStorage.getItem(CFG.lsKey);
+  let saved = localStorage.getItem(CFG.lsKey);
+  if (!saved) {
+    // migrate the session saved by the previous panel version (v1)
+    const old = localStorage.getItem("zakakey.session.v1");
+    if (old) {
+      localStorage.setItem(CFG.lsKey, old);
+      localStorage.removeItem("zakakey.session.v1");
+      saved = old;
+    }
+  }
   if (!saved) return showStep("connect");
 
   try {
