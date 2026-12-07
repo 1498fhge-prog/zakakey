@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "salt": "ZakaKey_2026_v1",
-  "updated": "2026-12-07T05:21:36.675Z",
+  "updated": "2026-12-07T05:32:42.761Z",
   "keys": [
     {
       "id": "zk_b308478e",
@@ -956,6 +956,15 @@
       "expires": null,
       "device": null,
       "note": "كود تجربة"
+    },
+    {
+      "id": "zk_cefb5c1d",
+      "hash": "f98bf701543e32cda2670f836b36450d690bd7bb534897e178e203ed4046e9cb",
+      "status": "active",
+      "created": "2026-12-07T05:32:42.745Z",
+      "expires": "2026-12-10T05:32:42.745Z",
+      "device": null,
+      "note": "خ"
     }
   ]
 }
