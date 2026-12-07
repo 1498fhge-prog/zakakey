@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "salt": "ZakaKey_2026_v1",
-  "updated": "2026-12-07T04:19:07.468Z",
+  "updated": "2026-12-07T05:21:36.675Z",
   "keys": [
     {
       "id": "zk_b308478e",
@@ -938,6 +938,24 @@
       "expires": "2026-12-17T04:19:07.445Z",
       "device": "015968A2-E151-40F4-9D98-D1BA72122C77",
       "note": "عبدالله"
+    },
+    {
+      "id": "zk_2a76a24d",
+      "hash": "f10526bce342a026c65f8e61d9e7091b8b95539b6560a4003deb471bbe642e9f",
+      "status": "active",
+      "created": "2026-12-07T05:21:36.675Z",
+      "expires": "2027-01-06T05:21:36.675Z",
+      "device": null,
+      "note": "كود تجربة"
+    },
+    {
+      "id": "zk_e71435b6",
+      "hash": "12295199443c5f6164018d43a7b6fba736a772945c47d514952a112f4ae496b4",
+      "status": "active",
+      "created": "2026-12-07T05:21:36.675Z",
+      "expires": null,
+      "device": null,
+      "note": "كود تجربة"
     }
   ]
 }
