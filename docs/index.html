@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05080c">
 <title>ZakaKey — لوحة التحكم</title>
-<link rel="stylesheet" href="./style.css?v=8">
+<link rel="stylesheet" href="./style.css?v=9">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2322d3ee'/><text y='72' x='50' font-size='60' text-anchor='middle' font-family='monospace' font-weight='bold' fill='%2302161c'>Z</text></svg>">
 </head>
 <body>
@@ -14,7 +14,7 @@
   <!-- ============ LOGIN ============ -->
   <div id="login-view">
     <div class="login-card">
-      <button class="btn btn-sm" id="lang-btn-login" style="position:absolute;top:14px;right:14px;padding:5px 10px;font-size:12px">EN</button>
+      <button class="btn btn-sm" id="lang-btn-login" style="position:absolute;top:14px;inset-inline-end:14px;padding:5px 10px;font-size:12px">EN</button>
       <div class="brand">
         <div class="brand-mark">Z</div>
         <div>
@@ -23,30 +23,74 @@
         </div>
       </div>
 
-      <p class="login-lead" data-i18n="loginLead">اربط اللوحة بمستودع GitHub الخاص بك. كل شي مجاني، بدون سيرفر.</p>
+      <!-- step 1: connect repo -->
+      <div id="step-connect">
+        <p class="login-lead" data-i18n="loginLead">اربط اللوحة بمستودع GitHub الخاص بك. كل شي مجاني، بدون سيرفر.</p>
+        <form class="login-form" id="connect-form">
+          <div class="field">
+            <label data-i18n="repoLabel">المستودع (owner/repo)</label>
+            <input type="text" id="repo-input" value="1498fhge-prog/zakakey" placeholder="username/ZakaKey" autocomplete="off" spellcheck="false" dir="ltr">
+          </div>
+          <div class="field">
+            <label data-i18n="tokenLabel">رمز الوصول الشخصي (GitHub Token)</label>
+            <input type="password" id="token-input" placeholder="ghp_xxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false" dir="ltr">
+          </div>
+          <div class="field">
+            <label data-i18n="branchLabel">الفرع</label>
+            <input type="text" id="branch-input" value="main" autocomplete="off" spellcheck="false" dir="ltr">
+          </div>
+          <button class="btn btn-primary" type="submit" id="connect-btn">
+            <span data-i18n="connectBtn">اتصال</span>
+          </button>
+        </form>
+        <div class="hint">
+          <span data-i18n="hintHow">ما عندك رمز؟ أنشئ واحد من</span>
+          <a href="https://github.com/settings/tokens/new?scopes=repo&description=ZakaKey%20Panel" target="_blank" rel="noopener">GitHub → Settings → Tokens</a>
+          <span data-i18n="hintScope">مع صلاحية <b>repo</b> (أو Fine-grained: Contents = Read &amp; write).</span>
+        </div>
+      </div>
 
-      <form class="login-form" id="login-form">
-        <div class="field">
-          <label data-i18n="repoLabel">المستودع (owner/repo)</label>
-          <input type="text" id="repo-input" value="1498fhge-prog/zakakey" placeholder="username/ZakaKey" autocomplete="off" spellcheck="false" dir="ltr">
+      <!-- step 2: owner login -->
+      <div id="step-auth" hidden>
+        <p class="login-lead" data-i18n="ownerLead">هذي اللوحة محمية بحساب المالك. ادخل بريدك وكلمة السر.</p>
+        <form class="login-form" id="auth-form">
+          <div class="field">
+            <label data-i18n="emailLabel">البريد الإلكتروني</label>
+            <input type="text" id="auth-email" placeholder="owner@mail.com" autocomplete="username" spellcheck="false" dir="ltr">
+          </div>
+          <div class="field">
+            <label data-i18n="passLabel">كلمة السر</label>
+            <input type="password" id="auth-pass" placeholder="••••••••" autocomplete="current-password" dir="ltr">
+          </div>
+          <button class="btn btn-primary" type="submit" id="auth-btn">
+            <span data-i18n="loginBtn">دخول للوحة التحكم</span>
+          </button>
+        </form>
+        <div class="hint">
+          <button class="linkbtn" id="back-to-connect" type="button" data-i18n="changeConn">تغيير الاتصال / المستودع</button>
         </div>
-        <div class="field">
-          <label data-i18n="tokenLabel">رمز الوصول الشخصي (GitHub Token)</label>
-          <input type="password" id="token-input" placeholder="ghp_xxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false" dir="ltr">
-        </div>
-        <div class="field">
-          <label data-i18n="branchLabel">الفرع</label>
-          <input type="text" id="branch-input" value="main" autocomplete="off" spellcheck="false" dir="ltr">
-        </div>
-        <button class="btn btn-primary" type="submit" id="login-btn">
-          <span data-i18n="loginBtn">دخول للوحة التحكم</span>
-        </button>
-      </form>
+      </div>
 
-      <div class="hint">
-        <span data-i18n="hintHow">ما عندك رمز؟ أنشئ واحد من</span>
-        <a href="https://github.com/settings/tokens/new?scopes=repo&description=ZakaKey%20Panel" target="_blank" rel="noopener">GitHub → Settings → Tokens</a>
-        <span data-i18n="hintScope">مع صلاحية <b>repo</b> (أو Fine-grained: Contents = Read &amp; write).</span>
+      <!-- step 3: create owner -->
+      <div id="step-setup" hidden>
+        <p class="login-lead" data-i18n="setupLead">أول مرة — أنشئ حساب المالك (البريد وكلمة السر). بعدها ما حد يقدر يفتح اللوحة غيرك.</p>
+        <form class="login-form" id="setup-form">
+          <div class="field">
+            <label data-i18n="emailLabel">البريد الإلكتروني</label>
+            <input type="text" id="setup-email" placeholder="owner@mail.com" autocomplete="off" spellcheck="false" dir="ltr">
+          </div>
+          <div class="field">
+            <label data-i18n="passLabel">كلمة السر</label>
+            <input type="password" id="setup-pass" placeholder="6 أحرف على الأقل" autocomplete="new-password" dir="ltr">
+          </div>
+          <div class="field">
+            <label data-i18n="passConfirm">تأكيد كلمة السر</label>
+            <input type="password" id="setup-pass2" placeholder="••••••••" autocomplete="new-password" dir="ltr">
+          </div>
+          <button class="btn btn-primary" type="submit" id="setup-btn">
+            <span data-i18n="setupBtn">حفظ ودخول</span>
+          </button>
+        </form>
       </div>
     </div>
   </div>
@@ -62,6 +106,7 @@
         </div>
       </div>
       <div class="spacer"></div>
+      <span class="owner-tag" id="owner-tag" dir="ltr"></span>
       <span class="repo-tag mono" id="repo-tag" dir="ltr"></span>
       <button class="btn btn-sm" id="lang-btn" title="Language">EN</button>
       <button class="btn btn-sm" id="refresh-btn" title="Refresh">↻</button>
@@ -70,7 +115,7 @@
 
     <main>
       <!-- stats -->
-      <div class="stats">
+      <div class="stats" id="stats-row">
         <div class="stat">
           <div class="stat-label" data-i18n="statTotal">إجمالي الأكواد</div>
           <div class="stat-value" id="st-total">0</div>
@@ -80,102 +125,216 @@
           <div class="stat-value" id="st-active">0</div>
         </div>
         <div class="stat k-amber">
-          <div class="stat-label" data-i18n="statUsed">مستخدمة</div>
+          <div class="stat-label" data-i18n="statUsed">مربوطة بجهاز</div>
           <div class="stat-value" id="st-used">0</div>
         </div>
+        <div class="stat k-blue">
+          <div class="stat-label" data-i18n="statDevices">أجهزة</div>
+          <div class="stat-value" id="st-devices">0</div>
+        </div>
         <div class="stat k-red">
-          <div class="stat-label" data-i18n="statExpired">منتهية</div>
-          <div class="stat-value" id="st-expired">0</div>
+          <div class="stat-label" data-i18n="statBanned">محظورة</div>
+          <div class="stat-value" id="st-banned">0</div>
         </div>
       </div>
 
-      <!-- generator -->
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">
-            <span data-i18n="genTitle">إنشاء أكواد جديدة</span>
-            <small data-i18n="genSub">الكود يظهر لك مرة واحدة فقط — احفظه قبل ما تسكّر النافذة</small>
+      <!-- tabs -->
+      <div class="tabs">
+        <button class="tab is-active" data-tab="keys" data-i18n="tabKeys">الأكواد</button>
+        <button class="tab" data-tab="devices" data-i18n="tabDevices">الأجهزة</button>
+        <button class="tab" data-tab="settings" data-i18n="tabSettings">الإعدادات</button>
+      </div>
+
+      <!-- ===== TAB: KEYS ===== -->
+      <section class="tabpane" id="pane-keys">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span data-i18n="genTitle">إنشاء أكواد جديدة</span>
+              <small data-i18n="genSub">الكود يظهر لك مرة واحدة فقط — احفظه قبل ما تسكّر النافذة</small>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="gen-grid" id="gen-form">
+              <div class="field">
+                <label data-i18n="genCount">العدد</label>
+                <input type="number" id="gen-count" value="1" min="1" max="50">
+              </div>
+              <div class="field">
+                <label data-i18n="genDuration">المدة</label>
+                <select id="gen-duration">
+                  <option value="1" data-i18n="dur1">يوم واحد</option>
+                  <option value="3" selected data-i18n="dur3">٣ أيام</option>
+                  <option value="10" data-i18n="dur10">١٠ أيام</option>
+                  <option value="30" data-i18n="dur30">٣٠ يوم</option>
+                  <option value="90" data-i18n="dur90">٩٠ يوم</option>
+                  <option value="180" data-i18n="dur180">١٨٠ يوم</option>
+                  <option value="365" data-i18n="dur365">سنة</option>
+                  <option value="0" data-i18n="durLife">مدى الحياة</option>
+                </select>
+              </div>
+              <div class="field">
+                <label data-i18n="genDevice">جهاز محدد (اختياري)</label>
+                <input type="text" id="gen-device" placeholder="UDID" dir="ltr" spellcheck="false">
+              </div>
+              <div class="field">
+                <label data-i18n="genNote">ملاحظة (اسم العميل)</label>
+                <input type="text" id="gen-note" placeholder="—">
+              </div>
+              <button class="btn btn-primary" type="submit" id="gen-btn">
+                <span data-i18n="genBtn">توليد</span>
+              </button>
+            </form>
           </div>
         </div>
-        <div class="panel-body">
-          <form class="gen-grid" id="gen-form">
-            <div class="field">
-              <label data-i18n="genCount">العدد</label>
-              <input type="number" id="gen-count" value="1" min="1" max="50">
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span data-i18n="listTitle">الأكواد</span>
+              <small data-i18n="listSub">الملف يحتوي بصمات مشفّرة فقط — الأكواد الأصلية غير محفوظة</small>
             </div>
-            <div class="field">
-              <label data-i18n="genDuration">المدة</label>
-              <select id="gen-duration">
-                <option value="1" data-i18n="dur1">يوم واحد</option>
-                <option value="3" selected data-i18n="dur3">٣ أيام</option>
-                <option value="10" data-i18n="dur10">١٠ أيام</option>
-                <option value="30" data-i18n="dur30">٣٠ يوم</option>
-                <option value="90" data-i18n="dur90">٩٠ يوم</option>
-                <option value="180" data-i18n="dur180">١٨٠ يوم</option>
-                <option value="365" data-i18n="dur365">سنة</option>
-                <option value="0" data-i18n="durLife">مدى الحياة</option>
+            <div class="spacer" style="flex:1"></div>
+            <div class="toolbar">
+              <input type="text" id="search-input" placeholder="بحث…" dir="auto">
+              <select id="filter-select">
+                <option value="all" data-i18n="fAll">الكل</option>
+                <option value="active" data-i18n="fActive">نشِطة</option>
+                <option value="used" data-i18n="fUsed">مربوطة بجهاز</option>
+                <option value="disabled" data-i18n="fDisabled">معطّلة</option>
+                <option value="expired" data-i18n="fExpired">منتهية</option>
               </select>
             </div>
-            <div class="field">
-              <label data-i18n="genDevice">جهاز محدد (اختياري)</label>
-              <input type="text" id="gen-device" placeholder="UDID" dir="ltr" spellcheck="false">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thKey">الكود</th>
+                  <th data-i18n="thStatus">الحالة</th>
+                  <th data-i18n="thExpires">ينتهي</th>
+                  <th data-i18n="thDevice">الجهاز</th>
+                  <th data-i18n="thNote">ملاحظة</th>
+                  <th style="text-align:end" data-i18n="thActions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="keys-body"></tbody>
+            </table>
+            <div class="empty" id="empty-state">
+              <div class="big">🔑</div>
+              <div data-i18n="emptyMsg">ما في أكواد بعد — ولّد أول كود من فوق</div>
             </div>
-            <div class="field">
-              <label data-i18n="genNote">ملاحظة (اسم العميل)</label>
-              <input type="text" id="gen-note" placeholder="—">
-            </div>
-            <button class="btn btn-primary" type="submit" id="gen-btn">
-              <span data-i18n="genBtn">توليد</span>
-            </button>
-          </form>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <!-- keys -->
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">
-            <span data-i18n="listTitle">الأكواد</span>
-            <small data-i18n="listSub">الملف يحتوي بصمات مشفّرة فقط — الأكواد الأصلية غير محفوظة</small>
+      <!-- ===== TAB: DEVICES ===== -->
+      <section class="tabpane" id="pane-devices" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span data-i18n="devTitle">إدارة الأجهزة</span>
+              <small data-i18n="devSub">الأجهزة المربوطة بالأكواد — بس المالك يقدر يطرد جهاز أو يحظره</small>
+            </div>
+            <div class="spacer" style="flex:1"></div>
+            <div class="toolbar">
+              <input type="text" id="search-dev" placeholder="بحث بالجهاز…" dir="ltr">
+              <button class="btn btn-sm btn-danger" id="ban-dev-btn" data-i18n="banBtn">حظر جهاز</button>
+            </div>
           </div>
-          <div class="spacer" style="flex:1"></div>
-          <div class="toolbar">
-            <input type="text" id="search-input" placeholder="بحث…" dir="auto">
-            <select id="filter-select">
-              <option value="all" data-i18n="fAll">الكل</option>
-              <option value="active" data-i18n="fActive">نشِطة</option>
-              <option value="used" data-i18n="fUsed">مستخدمة</option>
-              <option value="disabled" data-i18n="fDisabled">معطّلة</option>
-              <option value="expired" data-i18n="fExpired">منتهية</option>
-            </select>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th data-i18n="thKey">الكود</th>
-                <th data-i18n="thStatus">الحالة</th>
-                <th data-i18n="thExpires">ينتهي</th>
-                <th data-i18n="thDevice">الجهاز</th>
-                <th data-i18n="thNote">ملاحظة</th>
-                <th style="text-align:end" data-i18n="thActions">إجراءات</th>
-              </tr>
-            </thead>
-            <tbody id="keys-body"></tbody>
-          </table>
-          <div class="empty" id="empty-state">
-            <div class="big">🔑</div>
-            <div data-i18n="emptyMsg">ما في أكواد بعد — ولّد أول كود من فوق</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thDeviceId">معرّف الجهاز</th>
+                  <th data-i18n="thKeyRef">الكود</th>
+                  <th data-i18n="thStatus2">الحالة</th>
+                  <th data-i18n="thExpires">ينتهي</th>
+                  <th data-i18n="thNote">ملاحظة</th>
+                  <th data-i18n="thBound">مربوط من</th>
+                  <th style="text-align:end" data-i18n="thActions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="dev-body"></tbody>
+            </table>
+            <div class="empty" id="dev-empty">
+              <div class="big">📱</div>
+              <div data-i18n="devEmptyMsg">ما في أجهزة مربوطة بعد — اربط جهاز من جدول الأكواد، أو ولّد كود مع معرّف جهاز</div>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      <!-- ===== TAB: SETTINGS ===== -->
+      <section class="tabpane" id="pane-settings" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span data-i18n="accTitle">حساب المالك</span>
+              <small data-i18n="accSub">البريد وكلمة السر اللي تفتح بهن اللوحة — ينحفظوا مشفّرين (PBKDF2)</small>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="settings-grid">
+              <form class="settings-card" id="email-form">
+                <h4 data-i18n="emailChange">تغيير البريد الإلكتروني</h4>
+                <div class="field">
+                  <label data-i18n="emailCurrent">البريد الحالي</label>
+                  <input type="text" id="email-current" dir="ltr" disabled>
+                </div>
+                <div class="field">
+                  <label data-i18n="emailNew">البريد الجديد</label>
+                  <input type="text" id="email-new" placeholder="new@mail.com" dir="ltr" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label data-i18n="passCurrent">كلمة السر الحالية</label>
+                  <input type="password" id="email-pass" placeholder="••••••••" dir="ltr" autocomplete="current-password">
+                </div>
+                <button class="btn btn-primary" type="submit" data-i18n="saveBtn">حفظ</button>
+              </form>
+
+              <form class="settings-card" id="pass-form">
+                <h4 data-i18n="passChange">تغيير كلمة السر</h4>
+                <div class="field">
+                  <label data-i18n="passCurrent">كلمة السر الحالية</label>
+                  <input type="password" id="pass-current" placeholder="••••••••" dir="ltr" autocomplete="current-password">
+                </div>
+                <div class="field">
+                  <label data-i18n="passNew">كلمة السر الجديدة</label>
+                  <input type="password" id="pass-new" placeholder="6 أحرف على الأقل" dir="ltr" autocomplete="new-password">
+                </div>
+                <div class="field">
+                  <label data-i18n="passConfirm">تأكيد كلمة السر</label>
+                  <input type="password" id="pass-new2" placeholder="••••••••" dir="ltr" autocomplete="new-password">
+                </div>
+                <button class="btn btn-primary" type="submit" data-i18n="saveBtn">حفظ</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span data-i18n="connTitle">الاتصال</span>
+              <small data-i18n="connSub">المستودع اللي تنحفظ فيه الأكواد وإعدادات المالك</small>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="kv" dir="ltr"><span>repository</span><b id="conn-repo">—</b></div>
+            <div class="kv" dir="ltr"><span>branch</span><b id="conn-branch">—</b></div>
+            <div class="kv" dir="ltr"><span>keys file</span><b>docs/data/keys.json</b></div>
+            <div class="kv" dir="ltr"><span>owner file</span><b>docs/data/owner.json</b></div>
+            <button class="btn btn-sm" id="reconnect-btn" style="margin-top:14px" data-i18n="changeConn">تغيير الاتصال / المستودع</button>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
   <div id="toasts"></div>
   <div id="modal-host"></div>
 </div>
-<script src="./app.js?v=8"></script>
+<script src="./app.js?v=9"></script>
 </body>
 </html>
