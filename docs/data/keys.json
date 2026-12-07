@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "salt": "ZakaKey_2026_v1",
-  "updated": "2026-12-07T01:44:11.038Z",
+  "updated": "2026-12-07T04:14:22.173Z",
   "keys": [
     {
       "id": "zk_b308478e",
@@ -902,6 +902,33 @@
       "expires": "2026-12-10T01:44:11.006Z",
       "device": null,
       "note": ""
+    },
+    {
+      "id": "zk_4a61f7ca",
+      "hash": "38333c9134c4738cb1f87b56f741d1391e1ffa79ad882ffa6d5316a62f6206e6",
+      "status": "active",
+      "created": "2026-12-07T04:14:22.155Z",
+      "expires": "2027-01-06T04:14:22.155Z",
+      "device": "43",
+      "note": "عبدالله"
+    },
+    {
+      "id": "zk_5d64ec57",
+      "hash": "b582a1031b07162a22f38c05cc6ec7363c566ea3db35567bc441dbf3e5ace436",
+      "status": "active",
+      "created": "2026-12-07T04:14:22.155Z",
+      "expires": "2027-01-06T04:14:22.155Z",
+      "device": "43",
+      "note": "عبدالله"
+    },
+    {
+      "id": "zk_d3514f94",
+      "hash": "51614ce93832d9a2701243437bad08ca15d6278afafc0566df64f79a71dddc84",
+      "status": "active",
+      "created": "2026-12-07T04:14:22.155Z",
+      "expires": "2027-01-06T04:14:22.155Z",
+      "device": "43",
+      "note": "عبدالله"
     }
   ]
 }
