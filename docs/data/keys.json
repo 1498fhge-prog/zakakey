@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "salt": "ZakaKey_2026_v1",
-  "updated": "2026-12-08T19:40:32.645Z",
+  "updated": "2026-12-08T22:50:49.651Z",
   "keys": [
     {
       "id": "zk_ef1f702d",
@@ -748,6 +748,106 @@
       "status": "active",
       "created": "2026-12-08T19:40:32.641Z",
       "expires": "2026-12-11T19:40:32.641Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_69274441",
+      "hash": "5cc767ebf5112bedb977f3064f4bf0b8c79fc94132256c8c0c9bd03d5ae94a48",
+      "status": "active",
+      "created": "2026-12-08T22:50:49.566Z",
+      "expires": "2027-01-07T22:50:49.566Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_bfa23f5d",
+      "hash": "2173e8c75cdd9b3ba369de2e76c9000aaa00891e8685956d114807837c252d17",
+      "status": "active",
+      "created": "2026-12-08T22:50:49.566Z",
+      "expires": "2027-01-07T22:50:49.566Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_a382cdb2",
+      "hash": "ccf742efcfc669d7271f2ff04972dcc5a593e6ce4684ab3a8b029b15aed30043",
+      "status": "active",
+      "created": "2026-12-08T22:50:49.566Z",
+      "expires": "2027-01-07T22:50:49.566Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_c47ab85f",
+      "hash": "4deb8c5ba642221e996b9a6bd784ffd0972e4f8f8233f386e11ff5de758c03cc",
+      "status": "active",
+      "created": "2026-12-08T22:50:49.566Z",
+      "expires": "2027-01-07T22:50:49.566Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_277d05c1",
+      "hash": "b4c564c76afaf3bbbc16e93afa9a13a28bae6044eee6393aa3ec81bbec1e558c",
+      "status": "active",
+      "created": "2026-12-08T22:50:49.566Z",
+      "expires": "2027-01-07T22:50:49.566Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_5c4aea9d",
+      "hash": "e40794adb57519d6907391b8d54103e3111f3273146b57bb4edba05b5cd7583b",
+      "status": "active",
+      "created": "2026-12-08T22:50:49.566Z",
+      "expires": "2027-01-07T22:50:49.566Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_b510cab8",
+      "hash": "cb49e0563c1688a92d714811325b8094f115ba81010f57e5deb5bc513c723d0c",
+      "status": "active",
+      "created": "2026-12-08T22:50:49.566Z",
+      "expires": "2027-01-07T22:50:49.566Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_80d87dca",
+      "hash": "1a90d31e64ff6bb74cb775fbfc6bd89cd937dd252e3e79e2285ff4e4c224228f",
+      "status": "active",
+      "created": "2026-12-08T22:50:49.566Z",
+      "expires": "2027-01-07T22:50:49.566Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_a9cc8ca8",
+      "hash": "e9cb6a583d2bcdaa7f1ca742af84cbbf9b6e962d8a2349b9c7ff2c407d696b33",
+      "status": "active",
+      "created": "2026-12-08T22:50:49.566Z",
+      "expires": "2027-01-07T22:50:49.566Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_a784f7cd",
+      "hash": "28f0d586e54e85d890f48ad1db6476a8ca835af1b2b71a7eb83546d825c6012d",
+      "status": "active",
+      "created": "2026-12-08T22:50:49.566Z",
+      "expires": "2027-01-07T22:50:49.566Z",
       "device": null,
       "boundAt": null,
       "note": ""
