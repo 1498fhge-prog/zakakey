@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "salt": "ZakaKey_2026_v1",
-  "updated": "2026-12-10T14:27:06.827Z",
+  "updated": "2026-12-10T17:38:19.016Z",
   "keys": [
     {
       "id": "zk_ef1f702d",
@@ -2328,6 +2328,46 @@
       "status": "active",
       "created": "2026-12-10T14:27:06.757Z",
       "expires": "2026-12-13T14:27:06.757Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_efaaf823",
+      "hash": "e470833508799ecc91fd0a6cdd03df60d1fb9d66401a0b5dccb66e4f33fcaf07",
+      "status": "active",
+      "created": "2026-12-10T17:38:18.948Z",
+      "expires": "2027-01-09T17:38:18.948Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_f8a6bb83",
+      "hash": "ed4fd1d24b7bd0cbef5088d323ea1f78502bc0d4d441aef6a11a9940378b44df",
+      "status": "active",
+      "created": "2026-12-10T17:38:18.948Z",
+      "expires": "2027-01-09T17:38:18.948Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_8ea6e01f",
+      "hash": "c5eb3d05011d6488373e20a0ae49757309cd87bdee892fb66b4e964317a1e246",
+      "status": "active",
+      "created": "2026-12-10T17:38:18.948Z",
+      "expires": "2027-01-09T17:38:18.948Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_cc264136",
+      "hash": "8e5695a3ba9c1cc4c6ef23cfbb2e34cc503cd45f567399a86b56ce2cd8c4fbc9",
+      "status": "active",
+      "created": "2026-12-10T17:38:18.948Z",
+      "expires": "2027-01-09T17:38:18.948Z",
       "device": null,
       "boundAt": null,
       "note": ""
