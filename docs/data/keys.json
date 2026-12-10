@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "salt": "ZakaKey_2026_v1",
-  "updated": "2026-12-10T21:53:47.796Z",
+  "updated": "2026-12-10T22:42:34.888Z",
   "keys": [
     {
       "id": "zk_ef1f702d",
@@ -2548,6 +2548,16 @@
       "status": "active",
       "created": "2026-12-10T21:53:47.773Z",
       "expires": "2026-12-13T21:53:47.773Z",
+      "device": null,
+      "boundAt": null,
+      "note": ""
+    },
+    {
+      "id": "zk_eb404048",
+      "hash": "905850df2d65719863b5401a292ad6c56251ceb6c3dbe96ee73df85eefa7e068",
+      "status": "active",
+      "created": "2026-12-10T22:42:34.886Z",
+      "expires": "2026-12-13T22:42:34.886Z",
       "device": null,
       "boundAt": null,
       "note": ""
