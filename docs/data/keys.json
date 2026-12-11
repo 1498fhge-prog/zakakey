@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "salt": "ZakaKey_2026_v1",
-  "updated": "2026-12-11T01:09:26.185Z",
+  "updated": "2026-12-11T16:23:48.491488Z",
   "keys": [
     {
       "id": "zk_ef1f702d",
@@ -2601,6 +2601,15 @@
       "device": null,
       "boundAt": null,
       "note": ""
+    },
+    {
+      "id": "zk_8f22ec63",
+      "hash": "a7531a789007e7e68b39721bcb42bbf7877a4df6d1769e12073b98a92a68696c",
+      "status": "active",
+      "created": "2026-12-11T16:23:43.345303Z",
+      "expires": "2027-01-10T16:23:43.345303Z",
+      "device": null,
+      "note": "Shadow 8BP test @vhxfq"
     }
   ],
   "bannedDevices": []
