@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "salt": "ZakaKey_2026_v1",
-  "updated": "2026-12-12T17:35:38Z",
+  "updated": "2026-12-12T17:36:06Z",
   "keys": [
     {
       "id": "zk_ef1f702d",
@@ -2880,6 +2880,16 @@
       "device": null,
       "boundAt": null,
       "note": "selftest"
+    },
+    {
+      "id": "vx_626ee8e3",
+      "hash": "626ee8e3bc1ef084614944a82e6c4c437472a762a61a723e070653e64ee2c99c",
+      "status": "active",
+      "created": "2026-12-12T17:36:05Z",
+      "expires": "2026-12-13T17:36:05Z",
+      "device": null,
+      "boundAt": null,
+      "note": "free"
     }
   ],
   "bannedDevices": []
